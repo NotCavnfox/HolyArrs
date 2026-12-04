@@ -72,7 +72,10 @@ describe('controllable', () => {
 		expect(controllable('sabnzbd')).toBe(true);
 		expect(controllable(undefined)).toBe(true);
 		for (const k of ['transmission', 'deluge', 'nzbget', 'rtorrent', 'aria2']) expect(controllable(k)).toBe(false);
-		expect(pausable({ protocol: 'torrent', phase: 'downloading', downloader_kind: 'deluge' })).toBe(false);
+	});
+	it('lets Transmission and Deluge pause and resume but take no other row control', () => {
+		for (const k of ['transmission', 'deluge']) expect(pausable({ protocol: 'torrent', phase: 'downloading', downloader_kind: k })).toBe(true);
+		expect(pausable({ protocol: 'torrent', phase: 'downloading', downloader_kind: 'plugin-torrent' })).toBe(false);
 	});
 	it('lets rTorrent pause and resume but take no other row control', () => {
 		expect(controllable('rtorrent')).toBe(false);

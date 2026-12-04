@@ -28,8 +28,9 @@ describe('row actions menu', () => {
 		expect(rowItems({ can_act: true, protocol: 'usenet', downloader_kind: 'nzbget', downloader_id: 2, hash: 'n', phase: 'done' })).toEqual(['remove']);
 		expect(rowItems({ can_act: false, protocol: 'usenet', downloader_kind: 'sabnzbd', downloader_id: 2, hash: 'n', phase: 'downloading' })).toEqual([]);
 	});
-	it('keeps Transmission rows to remove', () => {
-		expect(rowItems({ ...tor, downloader_kind: 'transmission' })).toEqual(['remove']);
+	it('gives Transmission and Deluge rows pause or resume and remove only', () => {
+		expect(rowItems({ ...tor, downloader_kind: 'transmission' })).toEqual(['pause', 'remove']);
+		expect(rowItems({ ...tor, downloader_kind: 'deluge', state: 'paused' })).toEqual(['resume', 'remove']);
 	});
 	it('gives rTorrent rows pause or resume and remove only', () => {
 		expect(rowItems({ ...tor, downloader_kind: 'rtorrent' })).toEqual(['pause', 'remove']);

@@ -660,25 +660,7 @@ func (f *fakeDeluge) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			torrent["label"] = label
 		}
 		writeDelugeRPC(w, q.ID, nil, nil)
-	case "core.add_torrent_magnet":
-		f.added++
-		hash := f.addHash
-		if hash == "" {
-			hash = delugeHash
-		}
-		if f.torrents[hash] == nil && !f.omitAddMutation {
-			f.torrents[hash] = fakeDelugeTorrent("Downloading", 0)
-			f.torrents[hash]["label"] = f.addLabel
-		}
-		if f.malformedAdd {
-			_, _ = w.Write([]byte("{"))
-			return
-		}
-		if f.emptyAddResult {
-			hash = ""
-		}
-		writeDelugeRPC(w, q.ID, hash, nil)
-	case "core.add_torrent_file":
+	case "core.add_torrent_magnet", "core.add_torrent_file":
 		f.added++
 		hash := f.addHash
 		if hash == "" {
@@ -716,6 +698,8 @@ func (f *fakeDeluge) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeDelugeRPC(w, q.ID, []any{}, nil)
 		}
+	case "core.pause_torrent", "core.resume_torrent":
+		writeDelugeRPC(w, q.ID, nil, nil)
 	case "core.remove_torrent":
 		hash, _ := q.Params[0].(string)
 		if _, ok := f.torrents[hash]; !ok {

@@ -344,9 +344,9 @@
 	const maxPane = () => Math.max(160, (colEl?.clientHeight ?? 600) - 140);
 	let psOpen = $state(false);
 	let psEl = $state<HTMLInputElement>();
-	// Several torrents use one bulk call; a single torrent and every Usenet job (which the bulk call cannot address) use their own call, so none is dropped.
+	// Several qBittorrent torrents use one bulk call; a single torrent, other torrent Downloaders and every Usenet job (which the bulk call cannot address) use their own call, so none is dropped.
 	const runOn = (t: { rows: DownloadRow[] }, one: 'resume' | 'pause', many: BulkAction) => {
-		const tor = t.rows.filter((r) => protocolOf(r) === 'torrent' && !!r.downloader_id && !!r.hash);
+		const tor = t.rows.filter((r) => protocolOf(r) === 'torrent' && controllable(r.downloader_kind) && !!r.downloader_id && !!r.hash);
 		if (tor.length > 1) onbulk?.(tor, many);
 		for (const r of t.rows) if (tor.length < 2 || !tor.includes(r)) onact?.(r, one);
 	};

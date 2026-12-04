@@ -285,6 +285,28 @@ func (tr *Transmission) Remove(ctx context.Context, id string, deleteFiles bool)
 	return tr.call(ctx, "torrent-remove", map[string]any{"ids": []string{id}, "delete-local-data": deleteFiles}, nil)
 }
 
+// PauseItem stops one torrent. Its files and place are kept.
+func (tr *Transmission) PauseItem(ctx context.Context, id string) error {
+	return tr.startStop(ctx, id, "torrent-stop")
+}
+
+// ResumeItem starts one torrent again.
+func (tr *Transmission) ResumeItem(ctx context.Context, id string) error {
+	return tr.startStop(ctx, id, "torrent-start")
+}
+
+// startStop sends method for one torrent of ours. Transmission answers success
+// for a hash it does not hold, so Get checks it is there first.
+func (tr *Transmission) startStop(ctx context.Context, id, method string) error {
+	id = strings.ToLower(id)
+	if _, err := tr.Get(ctx, id); errors.Is(err, errTransmissionForeign) {
+		return ErrNotOurs
+	} else if err != nil {
+		return err
+	}
+	return tr.call(ctx, method, map[string]any{"ids": []string{id}}, nil)
+}
+
 func transmissionRefused(message string) error {
 	return transmissionRefusedError{errors.New(message)}
 }

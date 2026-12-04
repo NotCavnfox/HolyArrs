@@ -32,6 +32,10 @@ A download with no progress for 6 h counts as stalled. After 24 h without progre
 A first download can sit in Queued or Downloading for a while. That is the Downloader at work, and HolyArrs keeps watching.
 :::
 
+## Pause a download
+
+Pick **Pause** in the row's menu or its details pane, or select several rows and press **Pause** at the top. **Start** runs it again. A paused download never counts as stalled.
+
 ## Mark a download failed
 
 1. Open the row's menu and pick **Mark failed**.

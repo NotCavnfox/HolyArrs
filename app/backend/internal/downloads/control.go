@@ -92,11 +92,17 @@ type Peer struct {
 	Country  string  `json:"country"`
 }
 
+// Pauser pauses and resumes one download. Every Controller has it; Transmission
+// and Deluge have only this part.
+type Pauser interface {
+	PauseItem(ctx context.Context, id string) error
+	ResumeItem(ctx context.Context, id string) error
+}
+
 // Controller is the optional part of an engine that steers downloads. An engine
 // without it still works; the controls are just not offered.
 type Controller interface {
-	PauseItem(ctx context.Context, id string) error
-	ResumeItem(ctx context.Context, id string) error
+	Pauser
 	PauseAll(ctx context.Context) error
 	ResumeAll(ctx context.Context) error
 	MoveTop(ctx context.Context, id string) error

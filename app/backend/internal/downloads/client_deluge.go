@@ -308,6 +308,36 @@ func (d *Deluge) Remove(ctx context.Context, id string, deleteFiles bool) error 
 	return err
 }
 
+// PauseItem stops one torrent. Its files and place are kept.
+func (d *Deluge) PauseItem(ctx context.Context, id string) error {
+	return d.startStop(ctx, id, "core.pause_torrent")
+}
+
+// ResumeItem starts one torrent again.
+func (d *Deluge) ResumeItem(ctx context.Context, id string) error {
+	return d.startStop(ctx, id, "core.resume_torrent")
+}
+
+// startStop sends method for one torrent of ours. The hash goes in a list:
+// Deluge 1.3 takes only a list there, and Deluge 2 takes one too.
+func (d *Deluge) startStop(ctx context.Context, id, method string) error {
+	id = strings.ToLower(id)
+	if !releasename.ValidInfoHash(id) {
+		return errDelugeBadHash
+	}
+	if _, err := d.ready(ctx); err != nil {
+		return err
+	}
+	t, err := d.status(ctx, id)
+	if err != nil {
+		return err
+	}
+	if d.Category != "" && !sameCategory(t.Label, d.Category) && !hasCategory(d.Others, t.Label) {
+		return ErrNotOurs
+	}
+	return d.write(ctx, method, []any{[]string{id}}, nil)
+}
+
 func delugeDefinitelyRefused(err error) bool {
 	var rpcErr *delugeRPCError
 	var nullResult delugeNullResultError

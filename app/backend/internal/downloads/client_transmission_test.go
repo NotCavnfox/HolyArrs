@@ -136,6 +136,14 @@ func (f *fakeTransmission) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			result[key("torrent_duplicate", "torrent-duplicate")] = map[string]any{key("hash_string", "hashString"): duplicateHash, "id": 1, "name": "Owned fixture"}
 		}
 		answer(result)
+	case "torrent_stop", "torrent_start":
+		ids, _ := a["ids"].([]any)
+		for _, id := range ids {
+			if item := f.items[id.(string)]; item != nil {
+				item["status"] = map[string]int{"torrent_stop": 0, "torrent_start": 4}[method]
+			}
+		}
+		answer(map[string]any{})
 	case "torrent_remove":
 		ids, _ := a["ids"].([]any)
 		for _, id := range ids {

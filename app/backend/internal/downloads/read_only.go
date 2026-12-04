@@ -18,6 +18,7 @@ const ReadOnlyEnv = "HOLYARRS_READONLY_DOWNLOADERS"
 var ErrReadOnly = errors.New("this Downloader is read only here; HolyArrs does not change it")
 
 var optionalInterfaces = []reflect.Type{
+	reflect.TypeFor[Pauser](),
 	reflect.TypeFor[Controller](),
 	reflect.TypeFor[TorrentController](),
 	reflect.TypeFor[TorrentInspector](),
@@ -81,10 +82,18 @@ type roRTorrent struct {
 	roActiveLister
 }
 
-// roTransmission is Transmission's shape: the engine plus the full list.
+// roTransmission is Transmission's shape: the engine, pause and resume, and
+// the full list.
 type roTransmission struct {
 	*roCore
+	roPauser
 	roAllLister
+}
+
+// roDeluge is Deluge's shape: the engine plus pause and resume.
+type roDeluge struct {
+	*roCore
+	roPauser
 }
 
 // roAria2 is aria2's shape: the engine plus the row controls and its run id.
@@ -95,6 +104,8 @@ type roAria2 struct {
 }
 
 type roUsenetQueue struct{ c *roCore }
+
+type roPauser struct{ c *roCore }
 
 type roController struct{ c *roCore }
 
@@ -160,6 +171,10 @@ func (r *roCore) Remove(context.Context, string, bool) error { return ErrReadOnl
 func (roUsenetQueue) MoveItem(context.Context, string, string) error { return ErrReadOnly }
 
 func (roUsenetQueue) SetPriority(context.Context, string, string) error { return ErrReadOnly }
+
+func (roPauser) PauseItem(context.Context, string) error { return ErrReadOnly }
+
+func (roPauser) ResumeItem(context.Context, string) error { return ErrReadOnly }
 
 func (roController) PauseItem(context.Context, string) error { return ErrReadOnly }
 
@@ -316,7 +331,9 @@ func readOnlyWrap(inner Engine, allowAdd bool) Engine {
 	case shapeOf(&Aria2{}):
 		return roAria2{c, roController{c}, roSessioner{c}}
 	case shapeOf(&Transmission{}):
-		return roTransmission{c, roAllLister{c}}
+		return roTransmission{c, roPauser{c}, roAllLister{c}}
+	case shapeOf(&Deluge{}):
+		return roDeluge{c, roPauser{c}}
 	}
 	return c
 }

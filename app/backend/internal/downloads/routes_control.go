@@ -18,10 +18,10 @@ import (
 // speed limit). The state shown afterwards always comes from the client.
 func (a *Web) downloadControlRoutes(m *http.ServeMux) {
 	m.HandleFunc("POST /api/v1/downloads/{id}/pause", a.downloadAct(func(ctx context.Context, e Engine, id string) error {
-		return asController(e, func(c Controller) error { return c.PauseItem(ctx, id) })
+		return asPauser(e, func(p Pauser) error { return p.PauseItem(ctx, id) })
 	}))
 	m.HandleFunc("POST /api/v1/downloads/{id}/resume", a.downloadAct(func(ctx context.Context, e Engine, id string) error {
-		return asController(e, func(c Controller) error { return c.ResumeItem(ctx, id) })
+		return asPauser(e, func(p Pauser) error { return p.ResumeItem(ctx, id) })
 	}))
 	m.HandleFunc("POST /api/v1/downloads/{id}/top", a.downloadAct(func(ctx context.Context, e Engine, id string) error {
 		return asController(e, func(c Controller) error { return c.MoveTop(ctx, id) })
@@ -51,6 +51,14 @@ func asController(e Engine, f func(Controller) error) error {
 		return ErrNotSupported
 	}
 	return f(c)
+}
+
+func asPauser(e Engine, f func(Pauser) error) error {
+	p, ok := e.(Pauser)
+	if !ok {
+		return ErrNotSupported
+	}
+	return f(p)
 }
 
 func asTorrent(e Engine, f func(TorrentController) error) error {

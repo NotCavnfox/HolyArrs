@@ -16948,7 +16948,7 @@
     },
     "/api/v1/downloads/{id}/pause": {
       "post": {
-        "description": "Stops one active download in the Downloader that holds it (qBittorrent stop, SABnzbd pause).",
+        "description": "Stops one active download in the Downloader that holds it (SABnzbd and NZBGet pause a job; qBittorrent, Transmission, Deluge, rTorrent and aria2 stop a torrent).",
         "operationId": "pauseDownload",
         "parameters": [
           {

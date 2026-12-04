@@ -340,10 +340,10 @@ func (a *Web) clientItemRoutes(m *http.ServeMux) {
 		})
 	}
 	m.HandleFunc("POST /api/v1/downloaders/{id}/items/{hash}/pause", write("pause", "paused", func(ctx context.Context, e Engine, id string) error {
-		return asController(e, func(c Controller) error { return c.PauseItem(ctx, id) })
+		return asPauser(e, func(p Pauser) error { return p.PauseItem(ctx, id) })
 	}))
 	m.HandleFunc("POST /api/v1/downloaders/{id}/items/{hash}/resume", write("resume", "resumed", func(ctx context.Context, e Engine, id string) error {
-		return asController(e, func(c Controller) error { return c.ResumeItem(ctx, id) })
+		return asPauser(e, func(p Pauser) error { return p.ResumeItem(ctx, id) })
 	}))
 	m.HandleFunc("POST /api/v1/downloaders/{id}/items/{hash}/top", write("top", "moved to the top", func(ctx context.Context, e Engine, id string) error {
 		return asController(e, func(c Controller) error { return c.MoveTop(ctx, id) })
